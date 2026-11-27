@@ -1,0 +1,6 @@
+n = int(input())
+s = input()
+x = s.find('|')
+y = s.rfind('|')
+z = s.find('*')
+print("in" if x<=z<=y else "out")

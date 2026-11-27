@@ -1,5 +1,10 @@
 {
     "files.associations": {
         "iostream": "cpp"
-    }
+    },
+    "code-runner.executorMap": {
+        "python": "C:\\msys64\\ucrt64\\bin\\python.exe -u"
+    },
+    "cph.language.python.Command": "C:\\msys64\\ucrt64\\bin\\python.exe",
+    "python-envs.defaultEnvManager": "ms-python.python:system"
 }

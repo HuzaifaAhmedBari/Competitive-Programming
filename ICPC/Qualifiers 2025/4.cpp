@@ -1,4 +1,7 @@
 //Maqsad Nahi Bhoolna
+#pragma GCC optimize("Ofast")
+#pragma GCC optimize("unroll-loops")
+
 #include <bits/stdc++.h>
 #include <ext/pb_ds/assoc_container.hpp>
 #include <ext/pb_ds/tree_policy.hpp>
@@ -19,26 +22,33 @@ using ordered_set = tree<T, null_type, less<T>, rb_tree_tag, tree_order_statisti
 #define fs first
 #define sc second
 #define MOD 1000000007
-#define pii pair<ll,ll>
+
 #define vl vector<ll>
 #define vll vector<vector<ll>>
 #define vpii vector<pair<ll,ll>>
 #define vvpii vector<vector<pair<ll,ll>>>
 #define vb vector<bool>
 #define vbb vector<vector<bool>>
-#define us unordered_set<ll>
+#define vc vector<char>
+#define vcc vector<vector<char>>
+#define vs vector<string>
+#define vss vector<vector<string>>
+
 #define all(vec) vec.begin(), vec.end()
 #define allr(vec) vec.rbegin(), vec.rend()
 #define sahi(vec) sort(vec.begin(),vec.end())
-#define ulta(vec) sort(vec.begin(),vec.end(),greater<typename decltype(vec)::value_type>())
+#define ulta(vec) sort(vec.rbegin(),vec.rend())
+
 #define fori(a,b) for(ll i=a;i<b;i++)
 #define forj(a,b) for(ll j=a;j<b;j++)
 #define fork(a,b) for(ll k=a;k<b;k++)
 #define forr(a,b) for(ll r=a;r>=b;r--)
+
 #define yes(expr) (expr)? cout<<"yes" : cout<<"no"
 #define Yes(expr) (expr)? cout<<"Yes" : cout<<"No"
 #define YES(expr) (expr)? cout<<"YES" : cout<<"NO"
 #define print(vec) for(auto x : vec) cout<<x<<" "
+
 #define io ios_base::sync_with_stdio(false);cin.tie(nullptr)
 
 template <typename A, typename B>
@@ -49,11 +59,6 @@ istream& operator>>(istream &in, pair<A,B> &p) {
 template <typename T>
 istream& operator>>(istream &in, vector<T> &v) {
     for (auto &x : v) in >> x;
-    return in;
-}
-template <typename A, typename B>
-istream& operator>>(istream &in, vector<pair<A,B>> &vp) {
-    for (auto &p : vp) in >> p.first >> p.second;
     return in;
 }
 
@@ -67,74 +72,165 @@ ostream& operator<<(ostream &out, const vector<T> &v) {
     for (auto &x : v) out << x << " ";
     return out;
 }
-template <typename A, typename B>
-ostream& operator<<(ostream &out, const vector<pair<A,B>> &vp) {
-    for (auto &p : vp) out << p.first << " " << p.second << "\n";
-    return out;
-}
 
-vb is_prime;
-void sieve(ll n) {
-    is_prime.assign(n+1,true);
-    is_prime[0] = is_prime[1] = false;
-    for(ll i=2;i*i<=n;i++) {
-        if(is_prime[i]) {
-            for(ll j=i*i;j<=n;j+=i)
-                is_prime[j] = false;
+class Node {
+public:
+    int left = 0, right = 0;      // Range boundaries [left, right]
+    int value = 0, count = 0;      // Majority element value and its net count
+};
+
+using pii = pair<int, int>;
+
+class SegmentTree {
+public:
+    SegmentTree(vector<int>& nums) {
+        this->nums = nums;
+        int n = nums.size();
+        nodes.resize(n << 2);  // Allocate 4n nodes for the segment tree
+        for (int i = 0; i < nodes.size(); ++i) {
+            nodes[i] = new Node();
+        }
+        build(1, 1, n);  // Build tree with 1-based indexing
+    }
+
+    // Query the majority element in range [l, r]
+    // Returns {majority_value, net_count} using Moore's Voting Algorithm
+    pii query(int nodeIdx, int queryLeft, int queryRight) {
+        // If current node's range is completely within query range
+        if (nodes[nodeIdx]->left >= queryLeft && nodes[nodeIdx]->right <= queryRight) {
+            return {nodes[nodeIdx]->value, nodes[nodeIdx]->count};
+        }
+
+        int mid = (nodes[nodeIdx]->left + nodes[nodeIdx]->right) >> 1;
+
+        // Query is entirely in left subtree
+        if (queryRight <= mid) {
+            return query(nodeIdx << 1, queryLeft, queryRight);
+        }
+
+        // Query is entirely in right subtree
+        if (queryLeft > mid) {
+            return query(nodeIdx << 1 | 1, queryLeft, queryRight);
+        }
+
+        // Query spans both subtrees - merge results using Moore's algorithm
+        auto leftResult = query(nodeIdx << 1, queryLeft, queryRight);
+        auto rightResult = query(nodeIdx << 1 | 1, queryLeft, queryRight);
+
+        // Merge two segments' majority elements
+        if (leftResult.first == rightResult.first) {
+            // Same majority element - add counts
+            leftResult.second += rightResult.second;
+        } else if (leftResult.second >= rightResult.second) {
+            // Left majority survives - subtract right count
+            leftResult.second -= rightResult.second;
+        } else {
+            // Right majority survives - subtract left count
+            rightResult.second -= leftResult.second;
+            leftResult = rightResult;
+        }
+        return leftResult;
+    }
+
+private:
+    vector<Node*> nodes;  // Segment tree nodes
+    vector<int> nums;     // Original array
+
+    // Build segment tree recursively
+    void build(int nodeIdx, int rangeLeft, int rangeRight) {
+        nodes[nodeIdx]->left = rangeLeft;
+        nodes[nodeIdx]->right = rangeRight;
+
+        // Leaf node - single element
+        if (rangeLeft == rangeRight) {
+            nodes[nodeIdx]->value = nums[rangeLeft - 1];  // Convert to 0-based index
+            nodes[nodeIdx]->count = 1;
+            return;
+        }
+
+        // Build left and right subtrees
+        int mid = (rangeLeft + rangeRight) >> 1;
+        build(nodeIdx << 1, rangeLeft, mid);
+        build(nodeIdx << 1 | 1, mid + 1, rangeRight);
+
+        // Update current node based on children
+        pushUp(nodeIdx);
+    }
+
+    // Update parent node based on its children using Moore's Voting Algorithm
+    void pushUp(int nodeIdx) {
+        int leftChild = nodeIdx << 1;
+        int rightChild = nodeIdx << 1 | 1;
+
+        if (nodes[leftChild]->value == nodes[rightChild]->value) {
+            // Same majority element in both children
+            nodes[nodeIdx]->value = nodes[leftChild]->value;
+            nodes[nodeIdx]->count = nodes[leftChild]->count + nodes[rightChild]->count;
+        } else if (nodes[leftChild]->count >= nodes[rightChild]->count) {
+            // Left child's majority element survives
+            nodes[nodeIdx]->value = nodes[leftChild]->value;
+            nodes[nodeIdx]->count = nodes[leftChild]->count - nodes[rightChild]->count;
+        } else {
+            // Right child's majority element survives
+            nodes[nodeIdx]->value = nodes[rightChild]->value;
+            nodes[nodeIdx]->count = nodes[rightChild]->count - nodes[leftChild]->count;
         }
     }
-}
-bool isprime(ll n) {
-    if(n<2)	return false;
-    if(n==2 || n==3)	return true;
-    if(n%2==0 || n%3==0)	return false;
-    for(ll i=5;i*i<=n;i+=6)
-    {
-        if(n%i==0 || n%(i+2)==0)
-            return false;
+};
+
+class MajorityChecker {
+public:
+    MajorityChecker(vector<int>& arr) {
+        segmentTree = new SegmentTree(arr);
+
+        // Build position map for each unique value
+        for (int i = 0; i < arr.size(); ++i) {
+            valuePositions[arr[i]].push_back(i);
+        }
     }
-    return true;
-}
-ll nextprime(ll n)	{ return (isprime(n))? n : nextprime(n+1); }
-ll sum_digits(ll n)	{ return (n<10)? n : n%10 + sum_digits(n/10); }
-ll gcd(ll a, ll b)	{ return (b==0)? a : gcd(b,a%b); }
-ll lcm(ll a, ll b)	{ return (a*b)/gcd(a,b); }
+
+    // Query if there's a majority element in range [left, right] with frequency >= threshold
+    int query(int left, int right, int threshold) {
+        // Get potential majority element using segment tree
+        int candidateValue = segmentTree->query(1, left + 1, right + 1).first;
+
+        // Verify if candidate appears >= threshold times in the range
+        auto leftIter = lower_bound(valuePositions[candidateValue].begin(),
+                                   valuePositions[candidateValue].end(), left);
+        auto rightIter = lower_bound(valuePositions[candidateValue].begin(),
+                                    valuePositions[candidateValue].end(), right + 1);
+
+        // Count occurrences in range
+        int occurrences = rightIter - leftIter;
+        return occurrences >= threshold ? candidateValue : 0;
+    }
+
+private:
+    unordered_map<int, vector<int>> valuePositions;  // Map from value to its positions
+    SegmentTree* segmentTree;                        // Segment tree for range majority queries
+};
+
 int main()
 {
     io;
-    ll n,q;
-    cin>>n>>q;  
-    vl arr(n);
-    cin>>arr;
-    fori(0,q)
+    ll t = 1;
+    // cin>>t;
+    while(t--)
     {
-        ll u,v;
-        cin>>u>>v;
-        map<ll,ll> m;
-        u--;
-        v--;
-        forj(u,v+1)
+        ll n,q;
+        cin>>n>>q;
+        vector<int> a(n);
+        cin>>a;
+        MajorityChecker st(a);
+        fori(0,q)
         {
-            m[arr[j]]++;
+            ll u,v;
+            cin>>u>>v;
+            u--;v--;
+            ll ans = st.query(u,v,((v-u+1)+2)/2);
+            cout<<ans;
+            nl;
         }
-        ll mx = -1,c=0;
-        for(auto [x,y]:m)
-        {
-            if(y>mx)
-            {
-                mx = y;
-                c=x;
-            }
-        }
-        if(mx==-1 or mx<=(v-u+1)/2)
-        {
-            cout<<0;
-        }
-        else
-        {
-            cout<<c;
-        }
-        nl;
     }
     return 0;
 }

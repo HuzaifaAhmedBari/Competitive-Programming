@@ -1,141 +1,91 @@
+//Maqsad Nahi Bhoolna
+#pragma GCC optimize("Ofast")
+#pragma GCC optimize("unroll-loops")
+
 #include <bits/stdc++.h>
+#include <ext/pb_ds/assoc_container.hpp>
+#include <ext/pb_ds/tree_policy.hpp>
 using namespace std;
-using ll = long long;
+using namespace __gnu_pbds;
+template <typename T>
+using min_heap = priority_queue<T, vector<T>, greater<T>>;
+template <typename T>
+using max_heap = priority_queue<T>;
+template <typename T>
+using ordered_set = tree<T, null_type, less<T>, rb_tree_tag, tree_order_statistics_node_update>;
+//find_by_order(k): returns iterator to k-th smallest element (0-based)
+//order_of_key(x): returns number of elements strictly less than x
+#define ll long long int
+#define ld long double
+#define nl cout<<"\n"
+#define re return 0
+#define fs first
+#define sc second
+#define MOD 1000000007
+#define pii pair<ll,ll>
 
-//---------------- YOUR SOLUTION ----------------//
+#define vl vector<ll>
+#define vll vector<vector<ll>>
+#define vpii vector<pair<ll,ll>>
+#define vvpii vector<vector<pair<ll,ll>>>
+#define vb vector<bool>
+#define vbb vector<vector<bool>>
+#define vc vector<char>
+#define vcc vector<vector<char>>
+#define vs vector<string>
+#define vss vector<vector<string>>
 
-vector<ll> solve(vector<ll> b) {
-    // Paste your code here.
-    // Return {} if you output -1.
+#define all(vec) vec.begin(), vec.end()
+#define allr(vec) vec.rbegin(), vec.rend()
+#define sahi(vec) sort(vec.begin(),vec.end())
+#define ulta(vec) sort(vec.rbegin(),vec.rend())
 
-    int n = b.size();
+#define fori(a,b) for(ll i=a;i<b;i++)
+#define forj(a,b) for(ll j=a;j<b;j++)
+#define fork(a,b) for(ll k=a;k<b;k++)
+#define forr(a,b) for(ll r=a;r>=b;r--)
 
-    vector<pair<ll,ll>> a(n);
-    for(int i=0;i<n;i++)
-        a[i]={b[i],i};
+#define yes(expr) (expr)? cout<<"yes" : cout<<"no"
+#define Yes(expr) (expr)? cout<<"Yes" : cout<<"No"
+#define YES(expr) (expr)? cout<<"YES" : cout<<"NO"
+#define print(vec) for(auto x : vec) cout<<x<<" "
 
-    sort(a.begin(),a.end());
+#define io ios_base::sync_with_stdio(false);cin.tie(nullptr)
 
-    ll cur=a[0].first,sum=0,mx=0;
-    vector<ll> ans(n,-1);
-    bool flag=true;
-
-    for(int i=0;i<n;i++){
-        ll cnt=0,l=i;
-        while(i<n && a[i].first==cur){
-            i++;
-            cnt++;
-        }
-        if(i==n) break;
-
-        ll z=a[i].first-sum;
-
-        if(z>0 && z%cnt==0 && z/cnt>mx){
-            for(int j=l;j<i;j++)
-                ans[a[j].second]=z/cnt;
-            mx=z/cnt;
-        }else{
-            flag=false;
-            break;
-        }
-
-        sum+=(z/cnt)*cnt;
-        cur=a[i].first;
-        i--;
-    }
-
-    if(!flag || sum!=a.back().first)
-        return {};
-
-    for(int i=0;i<n;i++)
-        if(ans[i]==-1)
-            ans[i]=mx+1;
-
-    return ans;
+template <typename A, typename B>
+istream& operator>>(istream &in, pair<A,B> &p) {
+    in >> p.first >> p.second;
+    return in;
+}
+template <typename T>
+istream& operator>>(istream &in, vector<T> &v) {
+    for (auto &x : v) in >> x;
+    return in;
 }
 
-//-----------------------------------------------//
-
-vector<ll> shadow(vector<ll> a){
-    int n=a.size();
-    vector<ll> b(n);
-    for(int i=0;i<n;i++){
-        ll s=0;
-        for(int j=0;j<n;j++)
-            if(a[j]<a[i]) s+=a[j];
-        b[i]=s;
-    }
-    return b;
+template <typename A, typename B>
+ostream& operator<<(ostream &out, const pair<A,B> &p) {
+    out << p.first << " " << p.second;
+    return out;
+}
+template <typename T>
+ostream& operator<<(ostream &out, const vector<T> &v) {
+    for (auto &x : v) out << x << " ";
+    return out;
 }
 
-int main(){
-
-    srand(time(0));
-
-    while(true){
-
-        int n=1+rand()%6;
-
-        vector<ll> original(n);
-
-        for(int i=0;i<n;i++)
-            original[i]=1+rand()%4;
-
-        vector<ll> b=shadow(original);
-
-        // brute lexicographically smallest
-        vector<ll> best;
-        bool found=false;
-
-        vector<ll> cur(n);
-
-        function<void(int)> dfs=[&](int idx){
-
-            if(idx==n){
-
-                if(shadow(cur)==b){
-
-                    if(!found || cur<best){
-                        found=true;
-                        best=cur;
-                    }
-                    return;
-                }
-
-                return;
-            }
-
-            for(int x=1;x<=4;x++){
-                cur[idx]=x;
-                dfs(idx+1);
-            }
-        };
-
-        dfs(0);
-
-        vector<ll> mine=solve(b);
-
-        if((!found && !mine.empty()) ||
-           (found && mine.empty()) ||
-           (found && mine!=best)){
-
-            cout<<"Mismatch!"<<endl;
-
-            cout<<"Shadow : ";
-            for(auto x:b) cout<<x<<" ";
-            cout<<endl;
-
-            cout<<"Expected : ";
-            if(!found) cout<<-1;
-            else for(auto x:best) cout<<x<<" ";
-            cout<<endl;
-
-            cout<<"Mine : ";
-            if(mine.empty()) cout<<-1;
-            else for(auto x:mine) cout<<x<<" ";
-            cout<<endl;
-
-            return 0;
-        }
+int main()
+{
+    io;
+    ll t = 1;
+    cin>>t;
+    while(t--)
+    {
+        vpii arr(4);
+        arr[0] = {1,1};
+        arr[1] = {2,-3};
+        arr[2] = {-2,3};
+        arr[3] = {-5,7};
     }
+    return 0;
 }
