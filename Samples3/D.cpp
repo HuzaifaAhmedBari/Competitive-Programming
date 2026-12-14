@@ -1,4 +1,7 @@
 //Maqsad Nahi Bhoolna
+#pragma GCC optimize("Ofast")
+#pragma GCC optimize("unroll-loops")
+
 #include <bits/stdc++.h>
 #include <ext/pb_ds/assoc_container.hpp>
 #include <ext/pb_ds/tree_policy.hpp>
@@ -20,6 +23,7 @@ using ordered_set = tree<T, null_type, less<T>, rb_tree_tag, tree_order_statisti
 #define sc second
 #define MOD 1000000007
 #define pii pair<ll,ll>
+
 #define vl vector<ll>
 #define vll vector<vector<ll>>
 #define vpii vector<pair<ll,ll>>
@@ -30,18 +34,22 @@ using ordered_set = tree<T, null_type, less<T>, rb_tree_tag, tree_order_statisti
 #define vcc vector<vector<char>>
 #define vs vector<string>
 #define vss vector<vector<string>>
+
 #define all(vec) vec.begin(), vec.end()
 #define allr(vec) vec.rbegin(), vec.rend()
 #define sahi(vec) sort(vec.begin(),vec.end())
-#define ulta(vec) sort(vec.begin(),vec.end(),greater<typename decltype(vec)::value_type>())
+#define ulta(vec) sort(vec.rbegin(),vec.rend())
+
 #define fori(a,b) for(ll i=a;i<b;i++)
 #define forj(a,b) for(ll j=a;j<b;j++)
 #define fork(a,b) for(ll k=a;k<b;k++)
 #define forr(a,b) for(ll r=a;r>=b;r--)
+
 #define yes(expr) (expr)? cout<<"yes" : cout<<"no"
 #define Yes(expr) (expr)? cout<<"Yes" : cout<<"No"
 #define YES(expr) (expr)? cout<<"YES" : cout<<"NO"
 #define print(vec) for(auto x : vec) cout<<x<<" "
+
 #define io ios_base::sync_with_stdio(false);cin.tie(nullptr)
 
 template <typename A, typename B>
@@ -66,52 +74,31 @@ ostream& operator<<(ostream &out, const vector<T> &v) {
     return out;
 }
 
+vb is_prime;
+void sieve(ll n) {
+    is_prime.assign(n+1,true);
+    is_prime[0] = is_prime[1] = false;
+    for(ll i=2;i*i<=n;i++) {
+        if(is_prime[i]) {
+            for(ll j=i*i;j<=n;j+=i)
+                is_prime[j] = false;
+        }
+    }
+}
+
 int main()
 {
     io;
-    ll t = 1;
-    cin>>t;
-    while(t--)
+    ll x;
+    cin>>x;
+    sieve(2e5);
+    vl primes;
+    fori(0,is_prime.size())
     {
-        ll n;
-        cin>>n;
-        vl a(n);
-        cin>>a;
-        vl dp(n+1,0);
-        map<ll,set<ll>> m;
-        map<ll,vpii> b;
-        fori(0,n)
-        {
-            if(a[i]<=n)
-            {
-                dp[a[i]]++;
-            }
-        }
-        fori(0,n)
-        {
-            if(dp[i]==0)
-                continue;
-            ll cur = 0;
-            for(auto [x,y]:b[i])
-            {
-                cur += y;
-                if(x+i>n)
-                    continue;
-                b[x+i].push_back({x,y});
-                dp[x+i]+=y;
-            }
-            if(cur!=dp[i])
-            {
-                ll x= dp[i]-cur;
-                if(i+i<=n)
-                {
-                    dp[i+i]+=x;
-                    b[i+i].push_back({i,x});
-                }
-            }
-        }
-        cout<<*max_element(all(dp));
-        nl;
+        if(is_prime[i])
+            primes.push_back(i);
     }
+    cout<<*lower_bound(all(primes),x);
+    nl;
     return 0;
 }
